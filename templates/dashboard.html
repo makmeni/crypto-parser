@@ -1,0 +1,39 @@
+<!-- templates/dashboard.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Крипто-дашборд</title>
+    <style>
+        body { font-family: Arial; text-align: center; margin-top: 50px; }
+        .card { display: inline-block; padding: 20px; border: 1px solid #ccc; border-radius: 10px; width: 300px; }
+        .price { font-size: 2em; color: #2c7bb6; }
+        .update { color: #555; font-style: italic; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>{{ data.symbol }}</h2>
+        <p><strong>Курс:</strong> <span class="price">${{ data.price }}</span></p>
+        <p><strong>Объём 24ч:</strong> {{ data.volume }}</p>
+        <p><strong>Изменение:</strong> {{ data.change_24h }}</p>
+        <p class="update"><strong>Обновлено:</strong> {{ data.timestamp }}</p>
+    </div>
+
+    <script>
+        // Автообновление каждые 10 сек
+        setInterval(() => {
+            fetch("/api/latest")
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.error) {
+                        document.querySelector('.price').textContent = '$' + data.price;
+                        document.querySelectorAll('p')[1].innerHTML = `<strong>Объём 24ч:</strong> ${data.volume}`;
+                        document.querySelectorAll('p')[2].innerHTML = `<strong>Изменение:</strong> ${data.change_24h}`;
+                        document.querySelector('.update').innerHTML = `<strong>Обновлено:</strong> ${data.timestamp}`;
+                    }
+                });
+        }, 10000);
+    </script>
+</body>
+</html>
